@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access INFOHUB</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="login-page">
+
+<header class="site-header">
+    <a href="/" class="brand">
+        <span class="brand-mark">I</span>
+        <span>INFOHUB<small>WOXSEN UNIVERSITY</small></span>
+    </a>
+    <a href="/" class="back-link">← Back to introduction</a>
+</header>
+
+<main class="access-layout">
+
+    <section class="access-intro">
+        <p class="eyebrow">PLATFORM ACCESS</p>
+        <h1>Welcome to<br><span>INFOHUB.</span></h1>
+        <p>
+            Select your assigned platform category to continue.
+            Access permissions are determined by your verified role.
+        </p>
+    </section>
+
+    <section class="access-panel">
+        <p class="eyebrow">USER IDENTIFICATION</p>
+        <h2>Choose your category</h2>
+        {% if role_notice %}
+<div class="role-notice">
+    <strong>{{ role_notice }}</strong>
+    <p>
+        This role's dashboard is not yet available in the current
+        demonstration version. Please contact the platform administrator.
+    </p>
+</div>
+{% endif %}
+
+        <form action="/login" method="post" class="role-form">
+
+            <label>
+                <input type="radio" name="role" value="Admin" required>
+                <span><strong>Admin</strong><small>Platform administration</small></span>
+            </label>
+
+            <label>
+                <input type="radio" name="role" value="Major Lead">
+                <span><strong>Major Lead</strong><small>Domain-level oversight</small></span>
+            </label>
+
+            <label>
+                <input type="radio" name="role" value="Minor Lead">
+                <span><strong>Minor Lead</strong><small>Assigned area coordination</small></span>
+            </label>
+
+            <label>
+                <input type="radio" name="role" value="Member">
+                <span><strong>Member</strong><small>Information contribution</small></span>
+            </label>
+
+            <button type="submit" class="main-button">CONTINUE →</button>
+        </form>
+
+        <p class="access-note">
+            Role selection is a demonstration interface.
+            Verified authentication will be implemented separately.
+        </p>
+    </section>
+
+</main>
+
+</body>
+</html>

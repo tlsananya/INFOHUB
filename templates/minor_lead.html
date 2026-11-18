@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minor Lead | INFOHUB</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <h1>INFOHUB <span> / Minor Lead</span></h1>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </header>
+
+        <section>
+            <h2>Club Information</h2>
+            <p>Share updates, events, activities and opportunities from your club.</p>
+        </section>
+
+        <section class="dashboard-panel">
+            <h2>Submit an InfoBit</h2>
+            <form action="{{ url_for('submit') }}" method="POST">
+                <label>Title</label>
+                <input type="text" name="title" required>
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="Event">Event</option>
+                    <option value="Announcement">Announcement</option>
+                    <option value="Registration">Registration</option>
+                    <option value="Deadline">Deadline</option>
+                </select>
+
+                <label>Description</label>
+                <textarea name="description" required></textarea>
+
+                <label>Club Name</label>
+                <input type="text" name="submitted_by" required>
+
+                <button type="submit">Submit InfoBit</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Your Submitted InfoBits</h2>
+            {% for bit in infobits %}
+                <article class="infobit-card">
+                    <h3>{{ bit.title }}</h3>
+                    <p>{{ bit.description }}</p>
+                    <p>Category: {{ bit.category }}</p>
+                    <p>Status: <strong>{{ bit.status }}</strong></p>
+                </article>
+            {% else %}
+                <p>You haven't submitted any InfoBits yet.</p>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

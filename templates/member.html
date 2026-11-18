@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member | INFOHUB</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <h1>INFOHUB <span> / Member</span></h1>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </header>
+
+        <section>
+            <h2>Welcome to your Member Dashboard</h2>
+            <p>Stay connected with university announcements, club activities and published opportunities.</p>
+        </section>
+
+        <section>
+            <h2>Published InfoBits</h2>
+            <p>Explore information approved by the INFOHUB administration.</p>
+            <a href="{{ url_for('community') }}">View Community Information</a>
+        </section>
+    </main>
+</body>
+</html>

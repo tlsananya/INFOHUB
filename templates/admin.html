@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | INFOHUB</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+<header class="dashboard-header">
+    <a href="/" class="brand">
+        <span class="brand-mark">I</span>
+        <span>INFOHUB<small>ADMINISTRATION</small></span>
+    </a>
+    <a href="/" class="back-link">Exit dashboard</a>
+</header>
+
+<main class="admin-container">
+
+    <div class="admin-heading">
+        <div>
+            <p class="eyebrow">ADMINISTRATION / OVERVIEW</p>
+            <h1>Information management</h1>
+            <p>Review and manage submitted InfoBits.</p>
+        </div>
+        <span class="admin-role">ADMIN</span>
+    </div>
+
+    <section class="admin-stats">
+        <div><span>Total InfoBits</span><strong>{{ infobits|length }}</strong></div>
+        <div><span>Pending review</span><strong>{{ infobits|selectattr('status', 'equalto', 'Pending')|list|length }}</strong></div>
+        <div><span>Approved</span><strong>{{ infobits|selectattr('status', 'equalto', 'Approved')|list|length }}</strong></div>
+    </section>
+
+    <section class="submission-panel">
+        <p class="eyebrow">NEW INFORMATION</p>
+        <h2>Submit an InfoBit</h2>
+
+        <form action="/submit" method="POST" class="infobit-form">
+
+            <label>Information title
+                <input type="text" name="title" placeholder="Enter InfoBit title" required>
+            </label>
+
+            <label>Category
+                <select name="category" required>
+                    <option value="">Select category</option>
+                    <option value="Event">Event</option>
+                    <option value="Announcement">Announcement</option>
+                    <option value="Registration">Registration</option>
+                    <option value="Deadline">Deadline</option>
+                </select>
+            </label>
+
+            <label>Description
+                <textarea name="description" placeholder="Describe the information..." required></textarea>
+            </label>
+
+            <label>Submitted by
+                <input type="text" name="submitted_by" placeholder="Enter contributor name" required>
+            </label>
+
+            <button class="main-button" type="submit">SAVE INFOBIT →</button>
+        </form>
+    </section>
+
+    <section class="review-section">
+        <p class="eyebrow">INFORMATION REGISTER</p>
+        <h2>Submitted InfoBits</h2>
+
+        {% for bit in infobits %}
+        <article class="bit-record">
+            <div>
+                <span class="bit-category">{{ bit.category }}</span>
+                <h3>{{ bit.title }}</h3>
+                <p>{{ bit.description }}</p>
+                <small>Submitted by {{ bit.submitted_by }}</small>
+            </div>
+
+            <div class="bit-actions">
+                <span class="status-label">{{ bit.status }}</span>
+
+                {% if bit.status == 'Pending' %}
+                <form action="/review/{{ bit.id }}/Approved" method="POST">
+                    <button class="approve-button">Approve</button>
+                </form>
+
+                <form action="/review/{{ bit.id }}/Rejected" method="POST">
+                    <button class="reject-button">Reject</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% else %}
+        <p class="empty-state">No InfoBits have been submitted yet.</p>
+        {% endfor %}
+    </section>
+
+</main>
+</body>
+</html>
