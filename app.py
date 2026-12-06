@@ -1,7 +1,9 @@
 import os
 import re
-import sqlite3
-from pathlib import Path
+from contextlib import contextmanager
+
+import psycopg
+from psycopg.rows import dict_row
 
 from flask import (
     Flask, render_template, request, redirect,
@@ -29,29 +31,43 @@ app.config.update(
 )
 
 csrf = CSRFProtect(app)
-from flask_wtf.csrf import generate_csrf
 
+from flask_wtf.csrf import generate_csrf
 app.jinja_env.globals["csrf_token"] = generate_csrf
 
-DATABASE = Path(__file__).with_name("infohub.db")
-
-ADMIN_EMAILS = {
-    "aamna.tahseen_2030@woxsen.edu.in",
-    "fatima.zahrakhan_2030@woxsen.edu.in",
-    "vanshika.v_2030@woxsen.edu.in",
-    "ananya.t_2030@woxsen.edu.in"
-}
-
-ROLES = ["Admin", "Major Lead", "Minor Lead", "Member", "Community"]
-ASSIGNABLE_ROLES = ["Major Lead", "Minor Lead", "Member", "Community"]
-CATEGORIES = ["Event", "Announcement", "Registration", "Deadline"]
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is missing. Set your Supabase PostgreSQL connection string."
+    )
 
 
-# DATABASE CONNECTION
+class Database:
+    """Adapter for existing parameterized SQL queries."""
+
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, parameters=None):
+        query = query.replace("?", "%s")
+        return self.connection.execute(query, parameters or ())
+
+
+@contextmanager
 def get_db():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
+    connection = psycopg.connect(
+        DATABASE_URL,
+        row_factory=dict_row,
+        sslmode="require"
+    )
+    try:
+        yield Database(connection)
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 # DATABASE INITIALIZATION
@@ -60,7 +76,7 @@ def initialize_database():
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS infobits (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id BIGSERIAL PRIMARY KEY,
                 title TEXT NOT NULL,
                 category TEXT NOT NULL,
                 description TEXT NOT NULL,
@@ -73,29 +89,29 @@ def initialize_database():
             )
         """)
 
-        columns = {
-            row["name"]
-            for row in db.execute(
-                "PRAGMA table_info(infobits)"
-            ).fetchall()
-        }
+        db.execute("""
+            ALTER TABLE infobits
+            ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'Member'
+        """)
 
-        migrations = {
-            "role": "TEXT DEFAULT 'Member'",
-            "organization": "TEXT DEFAULT ''",
-            "reviewer_role": "TEXT DEFAULT ''",
-            "additional_info": "TEXT DEFAULT ''"
-        }
+        db.execute("""
+            ALTER TABLE infobits
+            ADD COLUMN IF NOT EXISTS organization TEXT DEFAULT ''
+        """)
 
-        for column, definition in migrations.items():
-            if column not in columns:
-                db.execute(
-                    f"ALTER TABLE infobits ADD COLUMN {column} {definition}"
-                )
+        db.execute("""
+            ALTER TABLE infobits
+            ADD COLUMN IF NOT EXISTS reviewer_role TEXT DEFAULT ''
+        """)
+
+        db.execute("""
+            ALTER TABLE infobits
+            ADD COLUMN IF NOT EXISTS additional_info TEXT DEFAULT ''
+        """)
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS reviewer_assignments (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id BIGSERIAL PRIMARY KEY,
                 organization TEXT NOT NULL UNIQUE,
                 reviewer_role TEXT NOT NULL
             )
@@ -103,41 +119,56 @@ def initialize_database():
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id BIGSERIAL PRIMARY KEY,
                 name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'Community',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                approval_status TEXT NOT NULL DEFAULT 'Approved',
+                approved_at TIMESTAMPTZ,
+                rejection_reason TEXT DEFAULT ''
             )
         """)
 
-        user_columns = {
-            row["name"]
-            for row in db.execute(
-                "PRAGMA table_info(users)"
-            ).fetchall()
-        }
+        db.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS approval_status
+            TEXT NOT NULL DEFAULT 'Approved'
+        """)
 
-        # Existing accounts remain approved.
-        if "approval_status" not in user_columns:
-            db.execute("""
-                ALTER TABLE users
-                ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'Approved'
-            """)
+        db.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ
+        """)
 
-        if "approved_at" not in user_columns:
-            db.execute("""
-                ALTER TABLE users ADD COLUMN approved_at TEXT
-            """)
-
-        if "rejection_reason" not in user_columns:
-            db.execute("""
-                ALTER TABLE users ADD COLUMN rejection_reason TEXT DEFAULT ''
-            """)
+        db.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS rejection_reason TEXT DEFAULT ''
+        """)
 
 
 initialize_database()
+
+
+ADMIN_EMAILS = {
+    "aamna.tahseen_2030@woxsen.edu.in",
+    "fatima.zahrakhan_2030@woxsen.edu.in",
+    "vanshika.v_2030@woxsen.edu.in",
+    "ananya.t_2030@woxsen.edu.in"
+}
+
+ROLES = [
+    "Admin", "Major Lead", "Minor Lead", "Member", "Community"
+]
+
+ASSIGNABLE_ROLES = [
+    "Major Lead", "Minor Lead", "Member", "Community"
+]
+
+CATEGORIES = [
+    "Event", "Announcement", "Registration", "Deadline"
+]
 
 
 # SESSION AND ROLE CHECKS
@@ -243,8 +274,6 @@ def register():
             flash("Your passwords do not match.", "error")
             return redirect(url_for("register"))
 
-        # Every new account waits for Admin approval.
-        # No user can choose their own role.
         try:
             with get_db() as db:
                 db.execute("""
@@ -257,7 +286,7 @@ def register():
                     generate_password_hash(password)
                 ))
 
-        except sqlite3.IntegrityError:
+        except psycopg.IntegrityError:
             flash(
                 "An account with this email already exists. "
                 "Please sign in instead.",
@@ -324,9 +353,6 @@ def login():
             )
             return render_template("login.html"), 403
 
-        # Admin access is limited to the four designated accounts.
-        # Email alone does not prove identity. Verify these accounts
-        # through a trusted university process.
         if (
             user["role"] == "Admin"
             and user["email"].strip().lower() not in ADMIN_EMAILS
@@ -353,8 +379,6 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("home"))
-
-
 # ADMIN DASHBOARD AND REVIEWER ASSIGNMENTS
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
@@ -439,8 +463,6 @@ def approve_user(user_id):
         if user["approval_status"] != "Pending":
             return "This account is no longer awaiting approval.", 400
 
-        # Protected Admin emails cannot receive Admin privileges
-        # through ordinary account approval.
         if is_protected_admin(user["email"]):
             return (
                 "This is a protected Admin email. "
@@ -549,6 +571,8 @@ def major_lead():
         """).fetchall()
 
     return render_template("major_lead.html", infobits=infobits)
+
+
 # MAJOR LEAD: CREATE ACADEMIC INFOBIT
 @app.route("/major-submit", methods=["POST"])
 def major_submit():
@@ -625,8 +649,6 @@ def minor_submit():
         """, (title, category, description, submitted_by, organization))
 
     return redirect(url_for("minor_lead"))
-
-
 # MEMBER DASHBOARD
 @app.route("/member")
 def member():
