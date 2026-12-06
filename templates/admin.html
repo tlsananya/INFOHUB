@@ -4,101 +4,487 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin | INFOHUB</title>
+    <title>INFOHUB | Admin</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            font-family: 'Bookman Old Style', 'URW Bookman', serif;
+        }
+
+        .admin-container {
+            max-width: 1250px;
+            padding: 55px 6%;
+            margin: auto;
+        }
+
+        .admin-heading { margin-bottom: 35px; }
+
+        .admin-heading h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            margin-top: 10px;
+        }
+
+        .admin-heading p:last-child,
+        .submission-panel > p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .submission-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .submission-panel h2 { margin-bottom: 12px; }
+
+        .assignment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .assignment-form label {
+            font-size: 12px;
+            color: #D0D0D3;
+            margin-top: 8px;
+        }
+
+        .assignment-form input,
+        .assignment-form select {
+            background: #111216;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: white;
+            padding: 13px;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .assignment-form button {
+            align-self: flex-start;
+            margin-top: 12px;
+        }
+
+        .infobit-card {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            margin: 14px 0;
+        }
+
+        .infobit-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .infobit-card p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 15px 0;
+        }
+
+        .account-row {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 0.7fr 1.4fr;
+            align-items: center;
+            gap: 18px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .account-detail strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .account-detail small {
+            color: var(--muted);
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .role-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .role-form select {
+            min-width: 125px;
+            background: #111216;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .role-form button,
+        .reject-button {
+            background: #D83B43;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 13px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .role-form button:hover,
+        .reject-button:hover {
+            background: #A92C35;
+        }
+
+        .approve-button {
+            background: #277B52 !important;
+        }
+
+        .approve-button:hover {
+            background: #1D6240 !important;
+        }
+
+        .reject-form {
+            margin-top: 10px;
+        }
+
+        .reject-form input {
+            background: #111216;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 8px;
+            font-family: inherit;
+        }
+
+        .admin-label {
+            color: #D83B43;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .pending-label {
+            color: #E5B85C;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .admin-footer {
+            padding: 30px 9%;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        @media (max-width: 850px) {
+            .account-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .admin-container { padding: 35px 5%; }
+            .submission-panel { padding: 20px; }
+        }
+    </style>
 </head>
 
-<body class="dashboard-page">
+<body class="admin-page">
 
-<header class="dashboard-header">
+<header class="site-header">
     <a href="/" class="brand">
         <span class="brand-mark">I</span>
-        <span>INFOHUB<small>ADMINISTRATION</small></span>
+        <span>
+            INFOHUB
+            <small>WOXSEN UNIVERSITY</small>
+        </span>
     </a>
-    <a href="/" class="back-link">Exit dashboard</a>
+
+    <nav>
+        <span>ADMIN</span>
+        <a href="{{ url_for('logout') }}" class="header-button">LOGOUT</a>
+    </nav>
 </header>
 
 <main class="admin-container">
 
-    <div class="admin-heading">
-        <div>
-            <p class="eyebrow">ADMINISTRATION / OVERVIEW</p>
-            <h1>Information management</h1>
-            <p>Review and manage submitted InfoBits.</p>
-        </div>
-        <span class="admin-role">ADMIN</span>
-    </div>
-
-    <section class="admin-stats">
-        <div><span>Total InfoBits</span><strong>{{ infobits|length }}</strong></div>
-        <div><span>Pending review</span><strong>{{ infobits|selectattr('status', 'equalto', 'Pending')|list|length }}</strong></div>
-        <div><span>Approved</span><strong>{{ infobits|selectattr('status', 'equalto', 'Approved')|list|length }}</strong></div>
+    <section class="admin-heading">
+        <p class="eyebrow">PLATFORM MANAGEMENT</p>
+        <h1>Admin Dashboard</h1>
+        <p>Manage registrations, user accounts, reviewer assignments and platform configuration.</p>
     </section>
 
+    <!-- PENDING ACCOUNT APPROVALS -->
     <section class="submission-panel">
-        <p class="eyebrow">NEW INFORMATION</p>
-        <h2>Submit an InfoBit</h2>
 
-        <form action="/submit" method="POST" class="infobit-form">
+        <h2>Pending Account Approvals</h2>
 
-            <label>Information title
-                <input type="text" name="title" placeholder="Enter InfoBit title" required>
-            </label>
+        <p>
+            Review new registrations, verify the person's identity
+            through an authorised university process, and assign their role.
+        </p>
 
-            <label>Category
-                <select name="category" required>
-                    <option value="">Select category</option>
-                    <option value="Event">Event</option>
-                    <option value="Announcement">Announcement</option>
-                    <option value="Registration">Registration</option>
-                    <option value="Deadline">Deadline</option>
-                </select>
-            </label>
+        {% if pending_users %}
 
-            <label>Description
-                <textarea name="description" placeholder="Describe the information..." required></textarea>
-            </label>
+            {% for user in pending_users %}
 
-            <label>Submitted by
-                <input type="text" name="submitted_by" placeholder="Enter contributor name" required>
-            </label>
+                <article class="account-row">
 
-            <button class="main-button" type="submit">SAVE INFOBIT →</button>
-        </form>
+                    <div class="account-detail">
+                        <strong>{{ user.name }}</strong>
+                        <small>{{ user.email }}</small>
+                        <br>
+                        <span class="pending-label">AWAITING APPROVAL</span>
+                    </div>
+
+                    <div class="account-detail">
+                        <strong>Registered on</strong>
+                        <small>{{ user.created_at }}</small>
+                    </div>
+
+                    <div class="account-detail">
+                        <strong>Account status</strong>
+                        <small>Pending</small>
+                    </div>
+
+                    <div class="account-detail">
+                        <strong>Approve and assign role</strong>
+
+                        <form
+                            class="role-form"
+                            method="POST"
+                            action="{{ url_for('approve_user', user_id=user.id) }}"
+                        >
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <select name="role" required>
+                                <option value="">Choose role</option>
+                                <option value="Community">Community</option>
+                                <option value="Member">Member</option>
+                                <option value="Minor Lead">Minor Lead</option>
+                                <option value="Major Lead">Major Lead</option>
+                            </select>
+
+                            <button type="submit" class="approve-button">
+                                APPROVE
+                            </button>
+
+                        </form>
+
+                        <form
+                            class="reject-form"
+                            method="POST"
+                            action="{{ url_for('reject_user', user_id=user.id) }}"
+                            onsubmit="return confirm('Are you sure you want to reject this registration?');"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <input
+                                type="text"
+                                name="reason"
+                                placeholder="Reason (optional)"
+                            >
+
+                            <button type="submit" class="reject-button">
+                                REJECT
+                            </button>
+                        </form>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-state">
+                No pending registrations. New registrations will appear here.
+            </p>
+
+        {% endif %}
+
     </section>
 
-    <section class="review-section">
-        <p class="eyebrow">INFORMATION REGISTER</p>
-        <h2>Submitted InfoBits</h2>
 
-        {% for bit in infobits %}
-        <article class="bit-record">
-            <div>
-                <span class="bit-category">{{ bit.category }}</span>
-                <h3>{{ bit.title }}</h3>
-                <p>{{ bit.description }}</p>
-                <small>Submitted by {{ bit.submitted_by }}</small>
-            </div>
+    <!-- APPROVED ACCOUNT MANAGEMENT -->
+    <section class="submission-panel">
 
-            <div class="bit-actions">
-                <span class="status-label">{{ bit.status }}</span>
+        <h2>Account Management</h2>
 
-                {% if bit.status == 'Pending' %}
-                <form action="/review/{{ bit.id }}/Approved" method="POST">
-                    <button class="approve-button">Approve</button>
-                </form>
+        <p>
+            View approved users and manage their INFOHUB access categories.
+            Authorised Admin accounts are protected.
+        </p>
 
-                <form action="/review/{{ bit.id }}/Rejected" method="POST">
-                    <button class="reject-button">Reject</button>
-                </form>
+        {% for user in users %}
+
+            <article class="account-row">
+
+                <div class="account-detail">
+                    <strong>{{ user.name }}</strong>
+                    <small>{{ user.email }}</small>
+                </div>
+
+                <div class="account-detail">
+                    <strong>Current role</strong>
+                    <small>{{ user.role }}</small>
+                </div>
+
+                {% if user.email|lower in [
+                    'aamna.tahseen_2030@woxsen.edu.in',
+                    'fatima.zahrakhan_2030@woxsen.edu.in',
+                    'vanshika.v_2030@woxsen.edu.in',
+                    'ananya.t_2030@woxsen.edu.in'
+                ] %}
+
+                    <div class="admin-label">AUTHORISED ADMIN</div>
+                    <div class="admin-label">PROTECTED</div>
+
+                {% else %}
+
+                    <div class="account-detail">
+                        <strong>Change access</strong>
+
+                        <form
+                            class="role-form"
+                            method="POST"
+                            action="{{ url_for('update_user_role', user_id=user.id) }}"
+                        >
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <select name="role" required>
+                                <option value="Community"
+                                    {% if user.role == 'Community' %}selected{% endif %}>
+                                    Community
+                                </option>
+
+                                <option value="Major Lead"
+                                    {% if user.role == 'Major Lead' %}selected{% endif %}>
+                                    Major Lead
+                                </option>
+
+                                <option value="Minor Lead"
+                                    {% if user.role == 'Minor Lead' %}selected{% endif %}>
+                                    Minor Lead
+                                </option>
+
+                                <option value="Member"
+                                    {% if user.role == 'Member' %}selected{% endif %}>
+                                    Member
+                                </option>
+                            </select>
+
+                            <button type="submit">UPDATE</button>
+
+                        </form>
+                    </div>
+
                 {% endif %}
-            </div>
-        </article>
+
+            </article>
+
         {% else %}
-        <p class="empty-state">No InfoBits have been submitted yet.</p>
+
+            <p class="empty-state">
+                No approved accounts are available yet.
+            </p>
+
         {% endfor %}
+
+    </section>
+
+
+    <!-- REVIEWER ASSIGNMENTS -->
+    <section class="submission-panel">
+
+        <h2>Assign Reviewers</h2>
+
+        <p>
+            Connect each club or department to its responsible Lead category.
+        </p>
+
+        <form
+            class="assignment-form"
+            method="POST"
+            action="{{ url_for('admin') }}"
+        >
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="organization">Club or department name</label>
+
+            <input
+                id="organization"
+                name="organization"
+                placeholder="e.g. Robotics Club"
+                required
+            >
+
+            <label for="reviewer_role">Responsible reviewer</label>
+
+            <select id="reviewer_role" name="reviewer_role" required>
+                <option value="">Select reviewer category</option>
+                <option value="Major Lead">Major Lead</option>
+                <option value="Minor Lead">Minor Lead</option>
+            </select>
+
+            <button type="submit" class="main-button">
+                SAVE ASSIGNMENT
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- CURRENT ASSIGNMENTS -->
+    <section class="submission-panel">
+
+        <h2>Current Assignments</h2>
+
+        {% for item in assignments %}
+
+            <article class="infobit-card">
+                <h3>{{ item.organization }}</h3>
+                <p>Assigned reviewer: {{ item.reviewer_role }}</p>
+            </article>
+
+        {% else %}
+
+            <p class="empty-state">
+                No reviewer assignments have been added yet.
+            </p>
+
+        {% endfor %}
+
     </section>
 
 </main>
+
+<footer class="admin-footer">
+    INFOHUB | Woxsen University
+</footer>
+
 </body>
 </html>

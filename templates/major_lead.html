@@ -4,58 +4,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Major Lead | INFOHUB</title>
+    <title>INFOHUB | Major Lead</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .lead-page { min-height: 100vh; }
+        .lead-container {
+            max-width: 1250px;
+            padding: 55px 6%;
+            margin: auto;
+        }
+        .lead-heading { margin-bottom: 35px; }
+        .lead-heading h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            margin-top: 10px;
+        }
+        .lead-heading > p:last-child {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        .lead-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+        .lead-panel h2 { margin-bottom: 12px; }
+        .lead-panel > p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+        .lead-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .lead-form label {
+            font-size: 12px;
+            color: #D0D0D3;
+            margin-top: 8px;
+        }
+        .lead-form input,
+        .lead-form textarea,
+        .lead-form select {
+            background: #111216;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: white;
+            padding: 13px;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .lead-form textarea { min-height: 110px; }
+        .lead-form input:focus,
+        .lead-form textarea:focus,
+        .lead-form select:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+        .lead-form button { align-self: flex-start; margin-top: 10px; }
+        .lead-card {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 22px;
+            margin-top: 16px;
+        }
+        .lead-card h3 { margin: 10px 0; }
+        .lead-card > p {
+            color: #C5C5C9;
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 7px;
+        }
+        .lead-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .lead-actions form { margin: 0; }
+        .lead-actions button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 11px;
+        }
+        .lead-actions form:first-child button {
+            background: #285A47;
+            color: white;
+        }
+        .lead-actions form:last-child button {
+            background: #713239;
+            color: white;
+        }
+        .lead-footer {
+            padding: 30px 9%;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+        @media(max-width:600px) {
+            .lead-container { padding: 35px 5%; }
+            .lead-panel { padding: 20px; }
+        }
+    </style>
 </head>
-<body>
-    <main class="dashboard">
-        <header class="dashboard-header">
-            <h1>INFOHUB <span> / Major Lead</span></h1>
-            <a href="{{ url_for('logout') }}">Logout</a>
-        </header>
 
-        <section>
-            <h2>University Information</h2>
-            <p>Submit official university updates, registrations, announcements and deadlines.</p>
-        </section>
+<body class="lead-page">
 
-        <section class="dashboard-panel">
-            <h2>Submit an InfoBit</h2>
-            <form action="{{ url_for('submit') }}" method="POST">
-                <label>Title</label>
-                <input type="text" name="title" required>
+<header class="site-header">
+    <a href="/" class="brand">
+        <span class="brand-mark">I</span>
+        <span>
+            INFOHUB
+            <small>WOXSEN UNIVERSITY</small>
+        </span>
+    </a>
+    <nav>
+        <span>MAJOR LEAD</span>
+        <a href="{{ url_for('logout') }}" class="header-button">LOGOUT</a>
+    </nav>
+</header>
 
-                <label>Category</label>
-                <select name="category" required>
-                    <option value="Event">Event</option>
-                    <option value="Announcement">Announcement</option>
-                    <option value="Registration">Registration</option>
-                    <option value="Deadline">Deadline</option>
-                </select>
+<main class="lead-container">
 
-                <label>Description</label>
-                <textarea name="description" required></textarea>
+    <section class="lead-heading">
+        <p class="eyebrow">INFOHUB / ACADEMIC MANAGEMENT</p>
+        <h1>Major Lead Dashboard</h1>
+        <p>Manage academic announcements, registrations, deadlines and university events.</p>
+    </section>
 
-                <label>Faculty / Department Name</label>
-                <input type="text" name="submitted_by" required>
+    <section class="lead-panel">
+        <h2>Create an Academic InfoBit</h2>
+        <p>Share important academic information with the university community.</p>
 
-                <button type="submit">Submit InfoBit</button>
-            </form>
-        </section>
+        <form class="lead-form" method="POST" action="{{ url_for('major_submit') }}">
 
-        <section>
-            <h2>Your Submitted InfoBits</h2>
-            {% for bit in infobits %}
-                <article class="infobit-card">
-                    <h3>{{ bit.title }}</h3>
-                    <p>{{ bit.description }}</p>
-                    <p>Category: {{ bit.category }}</p>
-                    <p>Status: <strong>{{ bit.status }}</strong></p>
-                </article>
-            {% else %}
-                <p>You haven't submitted any InfoBits yet.</p>
-            {% endfor %}
-        </section>
-    </main>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="title">InfoBit title</label>
+            <input type="text" id="title" name="title"
+                   placeholder="Enter the academic update title" required>
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option value="Announcement">Announcement</option>
+                <option value="Deadline">Deadline</option>
+                <option value="Registration">Registration</option>
+                <option value="Event">Event</option>
+            </select>
+
+            <label for="description">Information and details</label>
+            <textarea id="description" name="description"
+                      placeholder="Provide complete academic information..." required></textarea>
+
+            <label for="submitted_by">Your name</label>
+            <input type="text" id="submitted_by" name="submitted_by"
+                   placeholder="Enter your name" required>
+
+            <button type="submit" class="main-button">SUBMIT FOR REVIEW</button>
+        </form>
+    </section>
+
+    <section class="lead-panel">
+        <h2>Academic InfoBits</h2>
+        <p>Review your academic submissions before publishing them.</p>
+
+        {% for bit in infobits %}
+            <article class="lead-card">
+                <p class="eyebrow">{{ bit.category }}</p>
+                <h3>{{ bit.title }}</h3>
+                <p>{{ bit.description }}</p>
+                <p><strong>Submitted by:</strong> {{ bit.submitted_by }}</p>
+                <p><strong>Status:</strong> {{ bit.status }}</p>
+
+                {% if bit.status == 'Pending' %}
+                    <div class="lead-actions">
+
+                        <form method="POST"
+                              action="{{ url_for('review', bit_id=bit.id, action='Approved') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Approve and Publish</button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('review', bit_id=bit.id, action='Rejected') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Reject</button>
+                        </form>
+
+                    </div>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>No academic InfoBits have been submitted yet.</p>
+        {% endfor %}
+    </section>
+
+</main>
+
+<footer class="lead-footer">INFOHUB | Woxsen University</footer>
+
 </body>
 </html>

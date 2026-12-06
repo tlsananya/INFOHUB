@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>INFOHUB | Woxsen University</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body class="landing-page">
@@ -13,105 +15,146 @@
 <header class="site-header">
     <a href="/" class="brand">
         <span class="brand-mark">I</span>
-        <span>INFOHUB<small>WOXSEN UNIVERSITY</small></span>
+        <span>
+            INFOHUB
+            <small>WOXSEN UNIVERSITY</small>
+        </span>
     </a>
 
     <nav>
         <a href="#about">About</a>
-        <a href="#infobits">InfoBits</a>
-        <a href="#roles">User structure</a>
+        <a href="{{ url_for('community') }}">Explore InfoBits</a>
+        <a href="{{ url_for('login') }}" class="header-button">LOGIN</a>
     </nav>
-
-    <a href="/login" class="header-button">Access platform →</a>
 </header>
 
 <main>
 
-<section class="landing-hero">
-    <div class="landing-copy">
-        <p class="eyebrow">A CENTRAL UNIVERSITY INFORMATION PLATFORM</p>
+    <section class="landing-hero">
+        <div class="landing-copy">
+            <p class="eyebrow">WOXSEN UNIVERSITY</p>
 
-        <h1>
-            Information<br>
-            should reach<br>
-            <span>everyone.</span>
-        </h1>
+            <h1>
+                Information<br>
+                should reach<br>
+                <span>everyone.</span>
+            </h1>
 
-        <p class="landing-description">
-            INFOHUB brings university information into one organised
-            space, making campus updates easier to share, manage
-            and discover.
+            <p class="landing-description">
+                Your university's events, announcements, registrations
+                and deadlines — organised in one place.
+                Stay connected with everything happening across campus.
+            </p>
+
+            <a href="{{ url_for('community') }}" class="main-button">
+                EXPLORE INFOBITS →
+            </a>
+        </div>
+
+        <div class="landing-art">
+            <span class="art-label">ONE CAMPUS. ONE COMMUNITY.</span>
+
+            <div class="art-symbol">I<span>H</span></div>
+
+            <span class="art-bottom">INFORMATION THAT CONNECTS EVERYONE</span>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div>
+            <p class="eyebrow">ABOUT THE PLATFORM</p>
+            <h2>
+                Everything important,<br>
+                in <span>one place.</span>
+            </h2>
+        </div>
+
+        <p>
+            INFOHUB brings university information together in one
+            accessible platform, helping students stay informed about
+            academic activities, clubs, events and campus opportunities.
+            It creates a central space where important information can
+            reach the entire university community.
+        </p>
+    </section>
+
+    <section class="infobits-section">
+        <p class="eyebrow">STAY INFORMED</p>
+        <h2>Discover InfoBits.</h2>
+
+        <p class="section-description">
+            Explore the information that keeps your campus connected.
         </p>
 
-        <a href="/login" class="main-button">ENTER INFOHUB →</a>
-    </div>
+        <div class="infobit-grid">
 
-    <div class="landing-art">
-        <div class="art-label">INFORMATION / 001</div>
-        <div class="art-symbol">I<span>H</span></div>
-        <div class="art-bottom">DISCOVER. SHARE. STAY INFORMED.</div>
-    </div>
-</section>
+            <article>
+                <span>01 / CAMPUS</span>
+                <h3>Events</h3>
+                <p>Discover upcoming university and club events.</p>
+            </article>
 
-<section class="about-section" id="about">
-    <div>
-        <p class="eyebrow">THE PLATFORM</p>
-        <h2>One place.<br>Multiple sources.<br><span>Organised information.</span></h2>
-    </div>
+            <article>
+                <span>02 / UPDATES</span>
+                <h3>Announcements</h3>
+                <p>Stay updated with important university notices.</p>
+            </article>
 
-    <p>
-        Campus information often reaches students through different
-        channels. INFOHUB provides a centralised approach to
-        collecting, reviewing and distributing that information.
-    </p>
-</section>
+            <article>
+                <span>03 / OPPORTUNITIES</span>
+                <h3>Registrations</h3>
+                <p>Find registration opportunities and information.</p>
+            </article>
 
-<section class="infobits-section" id="infobits">
-    <p class="eyebrow">THE INFORMATION UNIT</p>
-    <h2>Meet the InfoBit.</h2>
-    <p class="section-description">
-        Every piece of information shared through INFOHUB is
-        organised as an InfoBit.
-    </p>
+            <article>
+                <span>04 / ACADEMICS</span>
+                <h3>Deadlines</h3>
+                <p>Keep track of important academic deadlines.</p>
+            </article>
 
-    <div class="infobit-grid">
-        <article>
-            <span>01 / DISCOVER</span>
-            <h3>Events</h3>
-            <p>Campus activities, workshops and university events.</p>
-        </article>
+        </div>
 
-        <article>
-            <span>02 / INFORM</span>
-            <h3>Announcements</h3>
-            <p>Important notices and institutional updates.</p>
-        </article>
+        <a href="{{ url_for('community') }}" class="main-button">
+            VIEW ALL INFOBITS →
+        </a>
+    </section>
 
-        <article>
-            <span>03 / EXPLORE</span>
-            <h3>Opportunities</h3>
-            <p>Registrations, applications and student opportunities.</p>
-        </article>
-    </div>
-</section>
+    <section class="roles-section">
+        <p class="eyebrow">BUILT FOR THE UNIVERSITY</p>
+        <h2>One platform. Different responsibilities.</h2>
 
-<section class="roles-section" id="roles">
-    <p class="eyebrow">PLATFORM STRUCTURE</p>
-    <h2>Organised participation.</h2>
+        <div class="role-list">
+            <div>
+                <span>01</span>
+                <strong>Admin</strong>
+                <small>Platform and access management</small>
+            </div>
 
-    <div class="role-list">
-        <div><span>01</span><strong>Admin</strong><small>Platform administration</small></div>
-        <div><span>02</span><strong>Major Lead</strong><small>Domain-level oversight</small></div>
-        <div><span>03</span><strong>Minor Lead</strong><small>Assigned area coordination</small></div>
-        <div><span>04</span><strong>Member</strong><small>Information contribution</small></div>
-    </div>
-</section>
+            <div>
+                <span>02</span>
+                <strong>Major Lead</strong>
+                <small>Academic information management</small>
+            </div>
+
+            <div>
+                <span>03</span>
+                <strong>Minor Lead</strong>
+                <small>Club and department information review</small>
+            </div>
+
+            <div>
+                <span>04</span>
+                <strong>Member</strong>
+                <small>Information submission</small>
+            </div>
+        </div>
+    </section>
 
 </main>
 
 <footer class="site-footer">
-    <strong>INFOHUB.</strong>
-    <span>Woxsen University · Student Information Platform</span>
+    <p>INFOHUB | Woxsen University</p>
+    <p>Information that connects everyone.</p>
 </footer>
 
 </body>

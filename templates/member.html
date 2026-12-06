@@ -4,26 +4,272 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Member | INFOHUB</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>INFOHUB | Member Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .member-page {
+            min-height: 100vh;
+        }
+
+        .member-container {
+            max-width: 1250px;
+            padding: 55px 6%;
+            margin: auto;
+        }
+
+        .member-heading {
+            margin-bottom: 35px;
+        }
+
+        .member-heading h1 {
+            font-size: clamp(30px, 5vw, 46px);
+            margin-top: 10px;
+        }
+
+        .member-heading > p:last-child {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .member-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .member-panel h2 {
+            margin-bottom: 12px;
+        }
+
+        .member-panel > p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .member-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .member-form label {
+            font-size: 12px;
+            color: #D0D0D3;
+            margin-top: 8px;
+        }
+
+        .member-form input,
+        .member-form select,
+        .member-form textarea {
+            width: 100%;
+            padding: 13px;
+            background: #111216;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--white);
+        }
+
+        .member-form textarea {
+            min-height: 110px;
+        }
+
+        .member-form input:focus,
+        .member-form select:focus,
+        .member-form textarea:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .member-form button {
+            align-self: flex-start;
+            margin-top: 12px;
+        }
+
+        .member-bit {
+            padding: 22px;
+            margin-top: 16px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .member-bit h3 {
+            margin: 10px 0;
+        }
+
+        .member-bit p {
+            color: #C5C5C9;
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 7px;
+        }
+
+        .status {
+            font-weight: 700;
+        }
+
+        .pending {
+            color: #E5B65C;
+        }
+
+        .approved {
+            color: #80D6A9;
+        }
+
+        .rejected {
+            color: #F08080;
+        }
+
+        .member-footer {
+            padding: 30px 9%;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
+            .member-container {
+                padding: 35px 5%;
+            }
+
+            .member-panel {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
-<body>
-    <main class="dashboard">
-        <header class="dashboard-header">
-            <h1>INFOHUB <span> / Member</span></h1>
-            <a href="{{ url_for('logout') }}">Logout</a>
-        </header>
 
-        <section>
-            <h2>Welcome to your Member Dashboard</h2>
-            <p>Stay connected with university announcements, club activities and published opportunities.</p>
-        </section>
+<body class="member-page">
 
-        <section>
-            <h2>Published InfoBits</h2>
-            <p>Explore information approved by the INFOHUB administration.</p>
-            <a href="{{ url_for('community') }}">View Community Information</a>
-        </section>
-    </main>
+<header class="site-header">
+    <a href="/" class="brand">
+        <span class="brand-mark">I</span>
+        <span>
+            INFOHUB
+            <small>WOXSEN UNIVERSITY</small>
+        </span>
+    </a>
+
+    <nav>
+        <span>MEMBER</span>
+        <a href="{{ url_for('logout') }}" class="header-button">LOGOUT</a>
+    </nav>
+</header>
+
+<main class="member-container">
+
+    <section class="member-heading">
+        <p class="eyebrow">INFOHUB / CONTRIBUTOR</p>
+        <h1>Member Dashboard</h1>
+        <p>Share important information with your university community.</p>
+    </section>
+
+    <section class="member-panel">
+
+        <h2>Submit an InfoBit</h2>
+
+        <p>
+            Your submission will be sent to the Minor Lead
+            assigned to your selected club or department.
+        </p>
+
+        <form class="member-form"
+              method="POST"
+              action="{{ url_for('submit') }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="title">InfoBit title</label>
+            <input id="title" name="title" required>
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option value="Event">Event</option>
+                <option value="Announcement">Announcement</option>
+                <option value="Registration">Registration</option>
+                <option value="Deadline">Deadline</option>
+            </select>
+
+            <label for="organization">Club or department</label>
+            <select id="organization" name="organization" required>
+                <option value="">Select your club or department</option>
+                {% for item in organizations %}
+                    <option value="{{ item.organization }}">
+                        {{ item.organization }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="description">Information and details</label>
+            <textarea id="description" name="description" required></textarea>
+
+            <label for="submitted_by">Your name</label>
+            <input id="submitted_by" name="submitted_by" required>
+
+            <button type="submit" class="main-button">
+                SUBMIT FOR REVIEW →
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="member-panel">
+
+        <h2>My Submissions</h2>
+        <p>Track the status of your submitted InfoBits.</p>
+
+        {% for bit in infobits %}
+
+            <article class="member-bit">
+
+                <p class="eyebrow">{{ bit.category }}</p>
+
+                <h3>{{ bit.title }}</h3>
+
+                <p>{{ bit.description }}</p>
+
+                <p><strong>Club:</strong> {{ bit.organization }}</p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status
+                        {% if bit.status == 'Pending' %}pending
+                        {% elif bit.status in ['Approved', 'Published'] %}approved
+                        {% elif bit.status == 'Rejected' %}rejected
+                        {% endif %}">
+                        {{ bit.status }}
+                    </span>
+                </p>
+
+                {% if bit.additional_info %}
+                    <p><strong>Lead's additional information:</strong></p>
+                    <p>{{ bit.additional_info }}</p>
+                {% endif %}
+
+            </article>
+
+        {% else %}
+
+            <p>Your submissions will appear here.</p>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer class="member-footer">
+    INFOHUB | Woxsen University
+</footer>
+
 </body>
 </html>

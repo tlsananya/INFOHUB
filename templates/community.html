@@ -4,34 +4,296 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community | INFOHUB</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>INFOHUB | Explore InfoBits</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .community-page {
+            min-height: 100vh;
+        }
+
+        .community-heading {
+            padding: 65px 9% 40px;
+        }
+
+        .community-heading h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(38px, 5vw, 58px);
+            letter-spacing: -2px;
+        }
+
+        .community-heading h1 span {
+            color: var(--red);
+        }
+
+        .community-heading > p:last-child {
+            color: var(--muted);
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .community-content {
+            padding: 35px 9% 85px;
+            border-top: 1px solid var(--border);
+        }
+
+        .community-content h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .community-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .community-controls input,
+        .community-controls select {
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--surface);
+            color: var(--white);
+        }
+
+        .community-controls input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .community-controls input:focus,
+        .community-controls select:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .community-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--red);
+            border-radius: 4px;
+            padding: 24px;
+        }
+
+        .community-card h3 {
+            font-family: 'Manrope', sans-serif;
+            margin: 12px 0;
+            font-size: 18px;
+        }
+
+        .community-card > p {
+            color: #C5C5C9;
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .community-category {
+            color: #E65A61;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .community-meta {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            line-height: 2;
+        }
+
+        .community-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-state {
+            padding: 30px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .community-footer {
+            padding: 30px 9%;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 800px) {
+            .community-heading,
+            .community-content {
+                padding-left: 7%;
+                padding-right: 7%;
+            }
+        }
+    </style>
 </head>
-<body>
-    <main class="dashboard">
-        <header class="dashboard-header">
-            <h1>INFOHUB <span> / Community</span></h1>
-            <a href="{{ url_for('logout') }}">Logout</a>
-        </header>
 
-        <section>
-            <h2>University Information</h2>
-            <p>Your space to discover verified university updates and opportunities.</p>
-        </section>
+<body class="community-page">
 
-        <section>
-            <h2>Published InfoBits</h2>
+<header class="site-header">
+    <a href="/" class="brand">
+        <span class="brand-mark">I</span>
+        <span>
+            INFOHUB
+            <small>WOXSEN UNIVERSITY</small>
+        </span>
+    </a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#updates">Explore InfoBits</a>
+        <a href="{{ url_for('login') }}" class="header-button">LOGIN</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="community-heading">
+        <p class="eyebrow">WOXSEN UNIVERSITY / COMMUNITY</p>
+
+        <h1>Explore <span>InfoBits.</span></h1>
+
+        <p>
+            Everything happening across your university,
+            organised in one place.
+        </p>
+    </section>
+
+    <section class="community-content" id="updates">
+
+        <h2>University Updates</h2>
+
+        <div class="community-controls">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search InfoBits..."
+            >
+
+            <select id="categoryFilter">
+                <option value="All">All categories</option>
+                <option value="Event">Events</option>
+                <option value="Announcement">Announcements</option>
+                <option value="Registration">Registrations</option>
+                <option value="Deadline">Deadlines</option>
+            </select>
+        </div>
+
+        <p id="resultCount" class="community-count">
+            {{ infobits|length }} published InfoBits
+        </p>
+
+        <div class="community-grid" id="communityGrid">
+
             {% for bit in infobits %}
-                <article class="infobit-card">
-                    <p>{{ bit.category }}</p>
+
+                <article class="community-card"
+                    data-category="{{ bit.category }}"
+                    data-search="{{ (bit.title ~ ' ' ~ bit.description ~ ' ' ~ bit.organization ~ ' ' ~ bit.submitted_by ~ ' ' ~ bit.additional_info)|lower }}">
+
+                    <span class="community-category">
+                        {{ bit.category }}
+                    </span>
+
                     <h3>{{ bit.title }}</h3>
+
                     <p>{{ bit.description }}</p>
-                    <small>Shared by: {{ bit.submitted_by }}</small>
+
+                    {% if bit.additional_info %}
+                        <p style="margin-top: 12px;">
+                            <strong>Additional information:</strong>
+                        </p>
+                        <p>{{ bit.additional_info }}</p>
+                    {% endif %}
+
+                    <div class="community-meta">
+                        <p>Club / Department: {{ bit.organization }}</p>
+                        <p>Shared by: {{ bit.submitted_by }}</p>
+                    </div>
+
                 </article>
+
             {% else %}
-                <p>No published InfoBits are available right now.</p>
+
+                <p class="empty-state" id="emptyFeed">
+                    No published InfoBits yet. Check back for university updates.
+                </p>
+
             {% endfor %}
-        </section>
-    </main>
+
+        </div>
+
+        <p id="noResults" class="empty-state" hidden>
+            No matching InfoBits found.
+        </p>
+
+    </section>
+
+</main>
+
+<footer class="community-footer">
+    INFOHUB | Woxsen University
+</footer>
+
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const cards = document.querySelectorAll(".community-card");
+    const resultCount = document.getElementById("resultCount");
+    const noResults = document.getElementById("noResults");
+
+    function filterInfoBits() {
+        const searchText = searchInput.value.toLowerCase().trim();
+        const selectedCategory = categoryFilter.value;
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const category = card.dataset.category;
+            const searchableText = card.dataset.search;
+
+            const matchesSearch = searchableText.includes(searchText);
+            const matchesCategory =
+                selectedCategory === "All" ||
+                category === selectedCategory;
+
+            const visible = matchesSearch && matchesCategory;
+
+            card.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        resultCount.textContent = visibleCount + " InfoBits found";
+        noResults.hidden = visibleCount !== 0;
+    }
+
+    searchInput.addEventListener("input", filterInfoBits);
+    categoryFilter.addEventListener("change", filterInfoBits);
+</script>
+
 </body>
 </html>

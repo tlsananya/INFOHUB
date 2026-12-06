@@ -1,79 +1,303 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Access INFOHUB</title>
+    <title>INFOHUB | Login</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #101114;
+            color: #F5F5F3;
+            font-family: 'Bookman Old Style', 'URW Bookman', serif;
+        }
+
+        .login-header {
+            min-height: 76px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #D83B43;
+        }
+
+        .login-brand {
+            color: #D83B43;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+        }
+
+        .login-header nav a {
+            color: #F5F5F3;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .login-container {
+            max-width: 520px;
+            width: 90%;
+            margin: 65px auto;
+        }
+
+        .eyebrow {
+            color: #D83B43;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(30px, 5vw, 43px);
+            margin: 15px 0;
+        }
+
+        .intro {
+            color: #A2A3AA;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .login-panel {
+            background: #191A1F;
+            border: 1px solid #303137;
+            border-radius: 10px;
+            padding: 32px;
+        }
+
+        .login-panel h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-size: 13px;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid #383940;
+            border-radius: 5px;
+            background: #202127;
+            color: white;
+            font: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #D83B43;
+            box-shadow: 0 0 0 2px rgba(216, 59, 67, 0.15);
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #D83B43;
+            cursor: pointer;
+            font: inherit;
+            font-size: 11px;
+        }
+
+        .continue-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 15px;
+            background: #D83B43;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .continue-button:hover {
+            background: #A92C35;
+        }
+
+        .register-link {
+            margin-top: 23px;
+            text-align: center;
+            color: #A2A3AA;
+            font-size: 13px;
+        }
+
+        .register-link a {
+            color: #D83B43;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 13px 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 12px;
+            line-height: 1.7;
+            background: #202127;
+            border: 1px solid #383940;
+        }
+
+        .message.error {
+            border-left: 3px solid #D83B43;
+        }
+
+        .message.success {
+            border-left: 3px solid #4CAF78;
+        }
+
+        .login-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #777981;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            .login-container {
+                margin: 40px auto;
+            }
+
+            .login-panel {
+                padding: 22px;
+            }
+        }
+    </style>
 </head>
 
-<body class="login-page">
+<body>
 
-<header class="site-header">
-    <a href="/" class="brand">
-        <span class="brand-mark">I</span>
-        <span>INFOHUB<small>WOXSEN UNIVERSITY</small></span>
-    </a>
-    <a href="/" class="back-link">← Back to introduction</a>
+<header class="login-header">
+    <a href="/" class="login-brand">INFOHUB</a>
+    <nav>
+        <a href="/">Home</a>
+    </nav>
 </header>
 
-<main class="access-layout">
+<main class="login-container">
 
-    <section class="access-intro">
-        <p class="eyebrow">PLATFORM ACCESS</p>
-        <h1>Welcome to<br><span>INFOHUB.</span></h1>
-        <p>
-            Select your assigned platform category to continue.
-            Access permissions are determined by your verified role.
-        </p>
-    </section>
+    <p class="eyebrow">WOXSEN UNIVERSITY</p>
 
-    <section class="access-panel">
-        <p class="eyebrow">USER IDENTIFICATION</p>
-        <h2>Choose your category</h2>
-        {% if role_notice %}
-<div class="role-notice">
-    <strong>{{ role_notice }}</strong>
-    <p>
-        This role's dashboard is not yet available in the current
-        demonstration version. Please contact the platform administrator.
+    <h1>Welcome back.</h1>
+
+    <p class="intro">
+        Sign in using your university email address and password
+        to access your INFOHUB workspace.
     </p>
-</div>
-{% endif %}
 
-        <form action="/login" method="post" class="role-form">
+    <section class="login-panel">
 
-            <label>
-                <input type="radio" name="role" value="Admin" required>
-                <span><strong>Admin</strong><small>Platform administration</small></span>
-            </label>
+        <h2>Sign in</h2>
 
-            <label>
-                <input type="radio" name="role" value="Major Lead">
-                <span><strong>Major Lead</strong><small>Domain-level oversight</small></span>
-            </label>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ 'error' if category == 'error' else 'success' }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
 
-            <label>
-                <input type="radio" name="role" value="Minor Lead">
-                <span><strong>Minor Lead</strong><small>Assigned area coordination</small></span>
-            </label>
+        <form action="{{ url_for('login') }}" method="POST">
+            
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label>
-                <input type="radio" name="role" value="Member">
-                <span><strong>Member</strong><small>Information contribution</small></span>
-            </label>
+            <div class="form-group">
+                <label for="email">University email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="name@woxsen.edu.in"
+                    value="{{ request.form.get('email', '') }}"
+                    autocomplete="username"
+                    required
+                >
+            </div>
 
-            <button type="submit" class="main-button">CONTINUE →</button>
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-field">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword()"
+                    >SHOW</button>
+                </div>
+            </div>
+
+            <button type="submit" class="continue-button">
+                SIGN IN →
+            </button>
+
         </form>
 
-        <p class="access-note">
-            Role selection is a demonstration interface.
-            Verified authentication will be implemented separately.
+        <p class="register-link">
+            New to INFOHUB?
+            <a href="{{ url_for('register') }}">Create an account</a>
         </p>
+
     </section>
 
+    <footer class="login-footer">
+        INFOHUB · WOXSEN UNIVERSITY
+    </footer>
+
 </main>
+
+<script>
+    function togglePassword() {
+        const passwordField = document.getElementById("password");
+        const button = document.querySelector(".toggle-password");
+
+        if (passwordField.type === "password") {
+            passwordField.type = "text";
+            button.textContent = "HIDE";
+        } else {
+            passwordField.type = "password";
+            button.textContent = "SHOW";
+        }
+    }
+</script>
 
 </body>
 </html>

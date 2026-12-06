@@ -24,7 +24,7 @@ html {
 }
 
 body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Bookman old style', 'URW Bookman L', 'Georgia', serif;
     background: var(--bg);
     color: var(--white);
     line-height: 1.6;

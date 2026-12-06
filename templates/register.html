@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFOHUB | Create Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #101114;
+            color: #F5F5F3;
+            font-family: 'Bookman Old Style', 'URW Bookman', serif;
+        }
+
+        .register-header {
+            min-height: 76px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #D83B43;
+        }
+
+        .register-brand {
+            color: #D83B43;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+        }
+
+        .register-header nav a {
+            color: #F5F5F3;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .register-header nav a:hover,
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .register-container {
+            max-width: 520px;
+            width: 90%;
+            margin: 55px auto;
+        }
+
+        .eyebrow {
+            color: #D83B43;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(30px, 5vw, 43px);
+            margin: 15px 0;
+        }
+
+        .intro {
+            color: #A2A3AA;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .register-panel {
+            background: #191A1F;
+            border: 1px solid #303137;
+            border-radius: 10px;
+            padding: 32px;
+        }
+
+        .register-panel h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-size: 13px;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid #383940;
+            border-radius: 5px;
+            background: #202127;
+            color: white;
+            font: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #D83B43;
+            box-shadow: 0 0 0 2px rgba(216, 59, 67, 0.15);
+        }
+
+        .help-text {
+            color: #A2A3AA;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 7px;
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #D83B43;
+            cursor: pointer;
+            font: inherit;
+            font-size: 11px;
+        }
+
+        .approval-note {
+            margin: 22px 0;
+            padding: 15px;
+            background: #202127;
+            border-left: 3px solid #D83B43;
+            border-radius: 4px;
+            color: #C4C5CA;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .approval-note strong {
+            color: #F5F5F3;
+        }
+
+        .continue-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 15px;
+            background: #D83B43;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .continue-button:hover {
+            background: #A92C35;
+        }
+
+        .login-link {
+            margin-top: 23px;
+            text-align: center;
+            color: #A2A3AA;
+            font-size: 13px;
+        }
+
+        .login-link a {
+            color: #D83B43;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            border-radius: 5px;
+            font-size: 12px;
+            line-height: 1.6;
+            background: #202127;
+            border: 1px solid #383940;
+        }
+
+        .message.error {
+            border-left: 3px solid #D83B43;
+        }
+
+        .message.success {
+            border-left: 3px solid #4CAF78;
+        }
+
+        .register-footer {
+            margin-top: 28px;
+            text-align: center;
+            color: #777981;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            .register-container {
+                margin: 35px auto;
+            }
+
+            .register-panel {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="register-header">
+    <a href="/" class="register-brand">INFOHUB</a>
+    <nav>
+        <a href="/">Home</a>
+    </nav>
+</header>
+
+<main class="register-container">
+
+    <p class="eyebrow">JOIN THE COMMUNITY</p>
+
+    <h1>Create your account.</h1>
+
+    <p class="intro">
+        Register using your official Woxsen University email address
+        to get started with INFOHUB.
+    </p>
+
+    <section class="register-panel">
+
+        <h2>Account registration</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ 'error' if category == 'error' else 'success' }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form
+            action="{{ url_for('register') }}"
+            method="POST"
+            id="registerForm"
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="name">Full name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">University email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="name@woxsen.edu.in"
+                    autocomplete="email"
+                    pattern="^[A-Za-z0-9._%+-]+@woxsen\.edu\.in$"
+                    title="Please use your official Woxsen University email address."
+                    required
+                >
+                <p class="help-text">
+                    Only official @woxsen.edu.in email addresses are accepted.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Create password</label>
+                <div class="password-field">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('password', this)"
+                    >SHOW</button>
+                </div>
+                <p class="help-text">
+                    Your password must contain at least 8 characters.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm password</label>
+                <div class="password-field">
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Enter your password again"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('confirm_password', this)"
+                    >SHOW</button>
+                </div>
+            </div>
+
+            <div class="approval-note">
+                <strong>Account approval process</strong><br>
+                After registration, your account will remain pending
+                until an INFOHUB Administrator verifies your university
+                details and assigns your access category. You can sign in
+                once your account has been approved.
+            </div>
+
+            <button type="submit" class="continue-button">
+                CREATE ACCOUNT →
+            </button>
+
+        </form>
+
+        <p class="login-link">
+            Already registered?
+            <a href="{{ url_for('login') }}">Sign in</a>
+        </p>
+
+    </section>
+
+    <footer class="register-footer">
+        INFOHUB · WOXSEN UNIVERSITY
+    </footer>
+
+</main>
+
+<script>
+    function togglePassword(fieldId, button) {
+        const field = document.getElementById(fieldId);
+
+        if (field.type === "password") {
+            field.type = "text";
+            button.textContent = "HIDE";
+        } else {
+            field.type = "password";
+            button.textContent = "SHOW";
+        }
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", function(event) {
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirm_password").value;
+
+        if (password !== confirmPassword) {
+            event.preventDefault();
+            alert("Your passwords do not match. Please try again.");
+            document.getElementById("confirm_password").focus();
+        }
+    });
+</script>
+
+</body>
+</html>
